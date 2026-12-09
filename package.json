@@ -1,14 +1,10 @@
 {
   "scripts": {
-    "gulp": "gulp",
-    "minify": "gulp minify"
+    "build": "sass --source-map css/style.scss css/style.css",
+    "gulp": "sass --source-map --watch css/style.scss:css/style.css",
+    "minify": "sass --style=compressed --source-map css/style.scss css/style.css"
   },
-  "dependencies": {
-    "gulp": "^4.0.2",
-    "gulp-less": "^5.0.0",
-    "gulp-sass": "^4.1.1",
-    "gulp-sourcemaps": "^3.0.0",
-    "less": "^4.1.1",
-    "node-sass": "^6.0.1"
+  "devDependencies": {
+    "sass": "1.108.2"
   }
 }
