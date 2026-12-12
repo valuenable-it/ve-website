@@ -356,7 +356,7 @@
                         <div class="col-md-4 col-sm-6">
                           <label id="policybondlebelId" style="display: none;">Policy Bond</label>
                           <div class="form-group" style="display: flex; align-items: center">
-                            <input name="user" type="file" style="display: none" id="uploadPolicyDocumentMob"
+                            <input name="user" type="file" accept="application/pdf" style="display: none" id="uploadPolicyDocumentMob"
                               onchange="handelUploadPolicyMob(this.files)" />
 
                             <input type="text" class="form-control" placeholder=" Policy Bond"
@@ -726,7 +726,7 @@
                       <div class="col-md-4 col-sm-6">
                         <label id="policybondlebel" style="display: none;">Policy Bond</label>
                         <div class="form-group" style="display: flex; align-items: center">
-                          <input name="user" type="file" style="display: none" id="uploadPolicyDocument"
+                          <input name="user" type="file" accept="application/pdf" style="display: none" id="uploadPolicyDocument"
                             onchange="handelUploadPolicy(this.files)" />
 
                           <input type="text" class="form-control" placeholder=" Policy Bond"
@@ -3001,34 +3001,57 @@ console.log(mobileResponse);
       document.getElementById("selectedFilePancard").value = fileName;
     }
 
-    function handelUploadPolicy(files) {
-      var fileName = files[0].name;
-      console.log(files)
-      let policybondlebel=document.getElementById("policybondlebel");
-      if(fileName){
-        policybondlebel.style.display = "block"; 
-        let attachmentsFile = document.getElementById("uploadPolicyDocument");
-        uploadDocument("policyDocument",attachmentsFile.files[0].type).then((result) => {
-          console.log(result)
-      if (result.status=="success") {
-        uploadFile(result.uploadUrl, attachmentsFile.files[0])
-              .then(response => {
-                documentKeys.policyDocument = result.uploadKey;
-                console.log(documentKeys)
-              })
-              .catch(error => {
-                console.error('Upload error:', error);
-                
-            alert("unit stetment upload failed. Please try again.");
-            return;
-
-              })
-  }
-})
-      }else{
-        policybondlebel.style.display = "none"; 
+    async function validatePolicyBondPDF(file) {
+      if (!file || file.type !== "application/pdf") {
+        alert("Please upload the Policy Bond in PDF format.");
+        return false;
       }
-      document.getElementById("uploadPolicyDocumentFile").value = fileName;
+
+      try {
+        const arrayBuffer = await file.arrayBuffer();
+        await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+        return true;
+      } catch (error) {
+        console.error("Error reading Policy Bond PDF:", error);
+        alert("Unable to read the Policy Bond PDF. Please try again.");
+        return false;
+      }
+    }
+
+    async function handelUploadPolicy(files) {
+      const file = files && files[0];
+      const policybondlebel = document.getElementById("policybondlebel");
+      const fileNameField = document.getElementById("uploadPolicyDocumentFile");
+      const attachmentsFile = document.getElementById("uploadPolicyDocument");
+
+      if (!file) return;
+
+      documentKeys.policyDocument = "";
+      const isValid = await validatePolicyBondPDF(file);
+      if (!isValid) {
+        attachmentsFile.value = "";
+        fileNameField.value = "";
+        policybondlebel.style.display = "none";
+        return;
+      }
+
+      policybondlebel.style.display = "block";
+      fileNameField.value = file.name;
+
+      uploadDocument("policyDocument", file.type).then((result) => {
+        console.log(result)
+        if (result.status=="success") {
+          uploadFile(result.uploadUrl, file)
+            .then(response => {
+              documentKeys.policyDocument = result.uploadKey;
+              console.log(documentKeys)
+            })
+            .catch(error => {
+              console.error('Upload error:', error);
+              alert("Policy bond upload failed. Please try again.");
+            })
+        }
+      })
     }
     function openUploadPolicy() {
       document.getElementById("uploadPolicyDocument").click();
@@ -3061,34 +3084,40 @@ console.log(mobileResponse);
       document.getElementById("signedAadhar").click();
     }
    
-    function handelUploadPolicyMob(files) {
-      var fileName = files[0].name;
-      let policybondlebelId = document.getElementById("policybondlebelId");
-      if(fileName){
-        policybondlebelId.style.display = "block"; 
-        let attachmentsFile = document.getElementById("uploadPolicyDocumentMob");
-        uploadDocument("policyDocument",attachmentsFile.files[0].type).then((result) => {
-          console.log(result)
-      if (result.status=="success") {
-        uploadFile(result.uploadUrl, attachmentsFile.files[0])
-              .then(response => {
-                documentKeys.policyDocument = result.uploadKey;
-                console.log(documentKeys)
-              })
-              .catch(error => {
-                console.error('Upload error:', error);
-                
-            alert("unit stetment upload failed. Please try again.");
-            return;
+    async function handelUploadPolicyMob(files) {
+      const file = files && files[0];
+      const policybondlebelId = document.getElementById("policybondlebelId");
+      const fileNameField = document.getElementById("uploadPolicyDocumentFileMob");
+      const attachmentsFile = document.getElementById("uploadPolicyDocumentMob");
 
-              })
-  }
-})
-      }else{
-        policybondlebelId.style.display = "none"; 
+      if (!file) return;
+
+      documentKeys.policyDocument = "";
+      const isValid = await validatePolicyBondPDF(file);
+      if (!isValid) {
+        attachmentsFile.value = "";
+        fileNameField.value = "";
+        policybondlebelId.style.display = "none";
+        return;
       }
-      document.getElementById("uploadPolicyDocumentFileMob").value = fileName;
 
+      policybondlebelId.style.display = "block";
+      fileNameField.value = file.name;
+
+      uploadDocument("policyDocument", file.type).then((result) => {
+        console.log(result)
+        if (result.status=="success") {
+          uploadFile(result.uploadUrl, file)
+            .then(response => {
+              documentKeys.policyDocument = result.uploadKey;
+              console.log(documentKeys)
+            })
+            .catch(error => {
+              console.error('Upload error:', error);
+              alert("Policy bond upload failed. Please try again.");
+            })
+        }
+      })
     }
     function openUploadPolicyMob() {
       document.getElementById("uploadPolicyDocumentMob").click();
